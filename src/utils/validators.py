@@ -1,23 +1,39 @@
 """Input validation utility functions."""
 
+import html
 import re
 from typing import Any, Optional
+
+MAX_INPUT_LENGTH = 10000
+
+COMMON_WEAK_PASSWORDS = frozenset([
+    "password", "12345678", "123456789", "1234567890", "qwerty123",
+    "abc12345", "password1", "iloveyou", "sunshine1", "princess1",
+    "admin123", "welcome1", "monkey123", "master123", "dragon12",
+    "login123", "letmein1", "football1", "shadow12", "trustno1",
+])
 
 
 def is_valid_email(email: str) -> bool:
     """Validate email address format."""
+    if len(email) > 254:
+        return False
     pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
     return bool(re.match(pattern, email))
 
 
 def is_valid_url(url: str) -> bool:
     """Validate URL format."""
+    if len(url) > MAX_INPUT_LENGTH:
+        return False
     pattern = r"^https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/[^\s]*)?$"
     return bool(re.match(pattern, url))
 
 
 def is_valid_ip(ip: str) -> bool:
     """Validate IPv4 address format."""
+    if len(ip) > 15:
+        return False
     parts = ip.split(".")
     if len(parts) != 4:
         return False
@@ -35,6 +51,8 @@ def is_valid_ip(ip: str) -> bool:
 
 def is_valid_phone(phone: str) -> bool:
     """Validate phone number (US format)."""
+    if len(phone) > 20:
+        return False
     cleaned = re.sub(r"[\s\-\(\)\.]", "", phone)
     if cleaned.startswith("+1"):
         cleaned = cleaned[2:]
@@ -43,9 +61,17 @@ def is_valid_phone(phone: str) -> bool:
     return bool(re.match(r"^\d{10}$", cleaned))
 
 
+def _normalize_leet(text: str) -> str:
+    """Normalize common leet-speak substitutions."""
+    replacements = {"@": "a", "0": "o", "1": "i", "3": "e", "$": "s", "5": "s"}
+    return "".join(replacements.get(c, c) for c in text)
+
+
 def is_strong_password(password: str) -> bool:
     """Check if password meets strength requirements."""
     if len(password) < 8:
+        return False
+    if len(password) > 128:
         return False
     if not re.search(r"[A-Z]", password):
         return False
@@ -53,7 +79,11 @@ def is_strong_password(password: str) -> bool:
         return False
     if not re.search(r"\d", password):
         return False
-    if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
+    if not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
+        return False
+    base = re.sub(r'[^a-zA-Z@0-9$]', '', password.lower()).rstrip("0123456789")
+    normalized = _normalize_leet(base)
+    if normalized in COMMON_WEAK_PASSWORDS:
         return False
     return True
 
@@ -78,11 +108,14 @@ def is_valid_date(date_str: str, fmt: str = "YYYY-MM-DD") -> bool:
 
 
 def sanitize_input(text: str) -> str:
-    """Sanitize input by removing potentially dangerous characters."""
-    dangerous = ["<", ">", "&", '"', "'", "/", "\\"]
-    result = text
-    for char in dangerous:
-        result = result.replace(char, "")
+    """Sanitize input by HTML-escaping dangerous characters.
+
+    Uses html.escape for proper encoding rather than stripping characters,
+    which preserves the original meaning while preventing injection attacks.
+    """
+    if len(text) > MAX_INPUT_LENGTH:
+        text = text[:MAX_INPUT_LENGTH]
+    result = html.escape(text, quote=True)
     return result.strip()
 
 

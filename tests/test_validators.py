@@ -111,10 +111,13 @@ class TestIsValidPhone:
 
 class TestIsStrongPassword:
     def test_strong(self):
-        assert is_strong_password("P@ssw0rd!") is True
+        assert is_strong_password("Xy#9abcdef!") is True
 
     def test_too_short(self):
         assert is_strong_password("P@1ab") is False
+
+    def test_too_long(self):
+        assert is_strong_password("A@1a" + "x" * 200) is False
 
     def test_no_uppercase(self):
         assert is_strong_password("p@ssw0rd!") is False
@@ -127,6 +130,12 @@ class TestIsStrongPassword:
 
     def test_no_special(self):
         assert is_strong_password("Passw0rdd") is False
+
+    def test_rejects_common_password(self):
+        assert is_strong_password("P@ssw0rd!") is False
+
+    def test_rejects_common_password_variant(self):
+        assert is_strong_password("Password1!") is False
 
 
 class TestIsValidDate:
@@ -159,11 +168,11 @@ class TestIsValidDate:
 
 
 class TestSanitizeInput:
-    def test_removes_html(self):
-        assert sanitize_input("<script>alert('xss')</script>") == "scriptalert(xss)script"
+    def test_escapes_html(self):
+        assert sanitize_input("<script>alert('xss')</script>") == "&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;"
 
-    def test_removes_quotes(self):
-        assert sanitize_input('say "hello"') == "say hello"
+    def test_escapes_quotes(self):
+        assert sanitize_input('say "hello"') == "say &quot;hello&quot;"
 
     def test_strips_whitespace(self):
         assert sanitize_input("  hello  ") == "hello"
@@ -171,8 +180,16 @@ class TestSanitizeInput:
     def test_plain_text(self):
         assert sanitize_input("normal text") == "normal text"
 
-    def test_removes_backslash(self):
-        assert sanitize_input("path\\file") == "pathfile"
+    def test_escapes_ampersand(self):
+        assert sanitize_input("a & b") == "a &amp; b"
+
+    def test_truncates_long_input(self):
+        long_text = "x" * 20000
+        result = sanitize_input(long_text)
+        assert len(result) == 10000
+
+    def test_preserves_safe_content(self):
+        assert sanitize_input("Hello, World! 123") == "Hello, World! 123"
 
 
 class TestValidateRange:
