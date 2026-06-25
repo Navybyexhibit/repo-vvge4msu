@@ -2,6 +2,8 @@
 
 from datetime import datetime, timedelta
 
+import pytest
+
 from src.models.task import Priority, Status, Task, TaskBoard
 
 
@@ -21,6 +23,14 @@ class TestTask:
         self.task.assign("alice")
         assert self.task.assignee == "alice"
 
+    def test_assign_empty_raises(self):
+        with pytest.raises(ValueError, match="username cannot be empty"):
+            self.task.assign("")
+
+    def test_assign_whitespace_raises(self):
+        with pytest.raises(ValueError, match="username cannot be empty"):
+            self.task.assign("   ")
+
     def test_unassign(self):
         self.task.assign("alice")
         self.task.unassign()
@@ -37,6 +47,14 @@ class TestTask:
     def test_add_tag(self):
         self.task.add_tag("urgent")
         assert "urgent" in self.task.tags
+
+    def test_add_empty_tag_raises(self):
+        with pytest.raises(ValueError, match="tag cannot be empty"):
+            self.task.add_tag("")
+
+    def test_add_whitespace_tag_raises(self):
+        with pytest.raises(ValueError, match="tag cannot be empty"):
+            self.task.add_tag("   ")
 
     def test_add_duplicate_tag(self):
         self.task.add_tag("urgent")

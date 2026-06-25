@@ -1,5 +1,7 @@
 """Unit tests for string_helpers module."""
 
+import pytest
+
 from src.utils.string_helpers import (
     caesar_cipher,
     caesar_decipher,
@@ -131,6 +133,14 @@ class TestTruncate:
 
     def test_custom_suffix(self):
         assert truncate("hello world", 9, "~") == "hello wo~"
+
+    def test_negative_max_length_raises(self):
+        with pytest.raises(ValueError, match="max_length must be non-negative"):
+            truncate("hello", -1)
+
+    def test_max_length_less_than_suffix_raises(self):
+        with pytest.raises(ValueError, match="max_length must be at least as long as suffix"):
+            truncate("hello world", 2)
 
 
 class TestTitleCase:

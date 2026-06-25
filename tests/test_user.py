@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+import pytest
+
 from src.models.user import User, UserProfile
 
 
@@ -76,17 +78,16 @@ class TestUserProfile:
         assert profile.full_name == ""
 
     def test_update_bio(self):
-        result = self.profile.update_bio("Hello, I'm Jane!")
-        assert result is True
+        self.profile.update_bio("Hello, I'm Jane!")
         assert self.profile.bio == "Hello, I'm Jane!"
 
-    def test_update_bio_too_long(self):
-        result = self.profile.update_bio("x" * 501)
-        assert result is False
+    def test_update_bio_too_long_raises(self):
+        with pytest.raises(ValueError, match="bio exceeds maximum length"):
+            self.profile.update_bio("x" * 501)
 
-    def test_update_bio_custom_max(self):
-        result = self.profile.update_bio("short", max_length=3)
-        assert result is False
+    def test_update_bio_custom_max_raises(self):
+        with pytest.raises(ValueError, match="bio exceeds maximum length"):
+            self.profile.update_bio("short", max_length=3)
 
     def test_to_dict(self):
         self.profile.update_bio("Hello")

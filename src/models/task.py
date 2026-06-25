@@ -41,6 +41,8 @@ class Task:
 
     def assign(self, username: str) -> None:
         """Assign the task to a user."""
+        if not username or not username.strip():
+            raise ValueError("username cannot be empty")
         self.assignee = username
         self._touch()
 
@@ -61,6 +63,8 @@ class Task:
 
     def add_tag(self, tag: str) -> None:
         """Add a tag to the task."""
+        if not tag or not tag.strip():
+            raise ValueError("tag cannot be empty")
         if tag not in self.tags:
             self.tags.append(tag)
             self._touch()

@@ -1,11 +1,13 @@
 """Mathematical utility functions."""
 
-from typing import List, Optional
+from typing import List
 
 
 def fibonacci(n: int) -> List[int]:
     """Generate the first n Fibonacci numbers."""
-    if n <= 0:
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    if n == 0:
         return []
     if n == 1:
         return [0]
@@ -56,17 +58,17 @@ def lcm(a: int, b: int) -> int:
     return abs(a * b) // gcd(a, b)
 
 
-def mean(numbers: List[float]) -> Optional[float]:
+def mean(numbers: List[float]) -> float:
     """Calculate the arithmetic mean."""
     if not numbers:
-        return None
+        raise ValueError("cannot compute mean of empty list")
     return sum(numbers) / len(numbers)
 
 
-def median(numbers: List[float]) -> Optional[float]:
+def median(numbers: List[float]) -> float:
     """Calculate the median value."""
     if not numbers:
-        return None
+        raise ValueError("cannot compute median of empty list")
     sorted_nums = sorted(numbers)
     n = len(sorted_nums)
     mid = n // 2
@@ -75,10 +77,10 @@ def median(numbers: List[float]) -> Optional[float]:
     return sorted_nums[mid]
 
 
-def standard_deviation(numbers: List[float]) -> Optional[float]:
+def standard_deviation(numbers: List[float]) -> float:
     """Calculate the population standard deviation."""
     if not numbers:
-        return None
+        raise ValueError("cannot compute standard deviation of empty list")
     avg = mean(numbers)
     variance = sum((x - avg) ** 2 for x in numbers) / len(numbers)
     return variance**0.5
