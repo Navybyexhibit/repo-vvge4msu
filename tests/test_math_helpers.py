@@ -18,8 +18,9 @@ class TestFibonacci:
     def test_zero(self):
         assert fibonacci(0) == []
 
-    def test_negative(self):
-        assert fibonacci(-1) == []
+    def test_negative_raises(self):
+        with pytest.raises(ValueError, match="n must be non-negative"):
+            fibonacci(-1)
 
     def test_one(self):
         assert fibonacci(1) == [0]
@@ -112,8 +113,9 @@ class TestMean:
     def test_single(self):
         assert mean([42]) == 42.0
 
-    def test_empty(self):
-        assert mean([]) is None
+    def test_empty_raises(self):
+        with pytest.raises(ValueError, match="cannot compute mean of empty list"):
+            mean([])
 
     def test_floats(self):
         assert mean([1.5, 2.5]) == 2.0
@@ -129,8 +131,9 @@ class TestMedian:
     def test_single(self):
         assert median([5]) == 5
 
-    def test_empty(self):
-        assert median([]) is None
+    def test_empty_raises(self):
+        with pytest.raises(ValueError, match="cannot compute median of empty list"):
+            median([])
 
     def test_unsorted(self):
         assert median([3, 1, 2]) == 2
@@ -144,5 +147,6 @@ class TestStandardDeviation:
     def test_all_same(self):
         assert standard_deviation([5, 5, 5]) == 0.0
 
-    def test_empty(self):
-        assert standard_deviation([]) is None
+    def test_empty_raises(self):
+        with pytest.raises(ValueError, match="cannot compute standard deviation of empty list"):
+            standard_deviation([])

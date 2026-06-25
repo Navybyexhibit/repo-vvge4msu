@@ -55,6 +55,10 @@ def caesar_decipher(text: str, shift: int) -> str:
 
 def truncate(s: str, max_length: int, suffix: str = "...") -> str:
     """Truncate string to max_length, adding suffix if truncated."""
+    if max_length < 0:
+        raise ValueError("max_length must be non-negative")
+    if max_length < len(suffix):
+        raise ValueError("max_length must be at least as long as suffix")
     if len(s) <= max_length:
         return s
     return s[: max_length - len(suffix)] + suffix

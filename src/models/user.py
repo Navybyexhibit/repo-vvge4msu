@@ -62,12 +62,14 @@ class UserProfile:
         parts = [self.first_name, self.last_name]
         return " ".join(p for p in parts if p)
 
-    def update_bio(self, bio: str, max_length: int = 500) -> bool:
+    def update_bio(self, bio: str, max_length: int = 500) -> None:
         """Update bio with length validation."""
         if len(bio) > max_length:
-            return False
+            raise ValueError(
+                f"bio exceeds maximum length of {max_length} characters "
+                f"(got {len(bio)})"
+            )
         self.bio = bio
-        return True
 
     def to_dict(self) -> dict:
         """Convert profile to dictionary."""
